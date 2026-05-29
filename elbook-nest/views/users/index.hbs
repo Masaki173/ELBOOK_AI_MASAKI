@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>ユーザー一覧</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+
+      .actions-top {
+        margin-bottom: 16px;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      th, td {
+        border: 1px solid #ccc;
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      th {
+        background-color: #f5f5f5;
+      }
+
+      .action-links {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .inline-form {
+        display: inline;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ユーザー一覧</h1>
+
+    <div class="actions-top">
+      <a href="/admin">ダッシュボードへ</a>
+      <a href="/users/new">新規登録</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ユーザー名</th>
+          <th>メールアドレス</th>
+          <th>入社年月日</th>
+          <th>生年月日</th>
+          <th>外部経験年数</th>
+          <th>権限</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each users}}
+        <tr>
+          <td>{{this.user_id}}</td>
+          <td>{{this.user_name}}</td>
+          <td>{{this.email}}</td>
+          <td>{{this.join_date}}</td>
+          <td>{{this.birth_date}}</td>
+          <td>{{this.external_experience_years}}</td>
+          <td>{{this.role}}</td>
+          <td>
+            <div class="action-links">
+              <a href="/users/{{this.user_id}}">詳細</a>
+              <a href="/users/{{this.user_id}}/edit">編集</a>
+              <form
+                action="/users/{{this.user_id}}/delete"
+                method="POST"
+                class="inline-form"
+              >
+                <button
+                  type="submit"
+                  onclick="return confirm('このユーザーを削除してもよろしいですか？')"
+                >
+                  削除
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </body>
+</html>

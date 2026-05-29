@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>ユーザー詳細</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+
+      .actions {
+        margin-top: 16px;
+      }
+
+      .inline-form {
+        display: inline;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ユーザー詳細</h1>
+
+    <p><strong>ID:</strong> {{user.user_id}}</p>
+    <p><strong>ユーザー名:</strong> {{user.user_name}}</p>
+    <p><strong>メールアドレス:</strong> {{user.email}}</p>
+    <p><strong>入社年月日:</strong> {{user.join_date}}</p>
+    <p><strong>生年月日:</strong> {{user.birth_date}}</p>
+    <p><strong>外部経験年数:</strong> {{user.external_experience_years}}</p>
+    <p><strong>権限:</strong> {{user.role}}</p>
+    <p><strong>有効化状態:</strong> {{user.is_active}}</p>
+    <p><strong>初回ログイントークン:</strong> {{user.initial_login_token}}</p>
+    <div class="actions">
+      <a href="/users/{{user.user_id}}/edit">編集</a>
+
+      <form
+        action="/users/{{user.user_id}}/delete"
+        method="POST"
+        class="inline-form"
+      >
+        <button
+          type="submit"
+          onclick="return confirm('このユーザーを削除してもよろしいですか？')"
+        >
+          削除
+        </button>
+      </form>
+
+      <br /><br />
+      <a href="/users">一覧へ戻る</a>
+    </div>
+  </body>
+</html>

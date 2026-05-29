@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>書籍編集</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+
+      form div {
+        margin-bottom: 12px;
+      }
+
+      label {
+        display: inline-block;
+        width: 120px;
+      }
+
+      input {
+        padding: 6px;
+        width: 260px;
+      }
+
+      .genre-box label {
+        width: auto;
+        margin-right: 10px;
+      }
+
+      .actions {
+        margin-top: 16px;
+      }
+
+      img {
+        width: 100px;
+        height: auto;
+        object-fit: cover;
+      }
+
+      .genre-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.genre-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.genre-item:hover {
+  background: #f0f0f0;
+}
+
+.genre-item input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.genre-item span {
+  font-size: 14px;
+}
+    </style>
+  </head>
+  <body>
+    <h1>書籍編集</h1>
+
+    <form action="/books/{{book.summary_id}}/update" method="POST" enctype="multipart/form-data"  onsubmit="return validateGenres()">
+      <div>
+        <label for="title">タイトル</label>
+        <input type="text" id="title" name="title" value="{{book.title}}" required />
+      </div>
+
+      <div>
+        <label for="author">著者</label>
+        <input type="text" id="author" name="author" value="{{book.author}}" required />
+      </div>
+
+      <div>
+        <label for="isbn">ISBN</label>
+        <input type="text" id="isbn" name="isbn" value="{{book.isbn}}" />
+      </div>
+
+      <div>
+        <label for="first_publish_date">初版発行日</label>
+        <input type="date" id="first_publish_date" name="first_publish_date" value="{{book.first_publish_date}}" />
+      </div>
+
+      <div>
+        <label>現在の表紙</label>
+        {{#if book.cover_image_path}}
+          <img src="{{book.cover_image_path}}" alt="表紙" />
+        {{else}}
+          <span>画像なし</span>
+        {{/if}}
+      </div>
+
+      <div>
+        <label for="cover_image">表紙画像変更</label>
+        <input type="file" id="cover_image" name="cover_image" accept="image/*" />
+      </div>
+
+      <div>
+  <label>ジャンル</label>
+  <div class="genre-container">
+    {{#each genres}}
+      <label class="genre-item">
+        <input
+          type="checkbox"
+          name="genres"
+          value="{{this.genre_id}}"
+        />
+        <span>{{genreJa this.genre_name}}</span>
+      </label>
+    {{/each}}
+  </div>
+</div>
+{{!-- <div>
+  <label for="copy_status">在庫状態</label>
+  <select id="copy_status" name="copy_status">
+    <option value="">変更しない</option>
+    <option value="available">在庫ありに戻す</option>
+    <option value="unavailable">利用停止</option>
+    <option value="maintenance">メンテナンス中</option>
+  </select>
+</div> --}}
+      <div class="actions">
+        <button type="submit">更新</button>
+        <a href="/books">一覧に戻る</a>
+      </div>
+    </form>
+    <script>
+  function validateGenres() {
+    const checked = document.querySelectorAll(
+      'input[name="genres"]:checked'
+    );
+
+    if (checked.length === 0) {
+      alert('ジャンルを1つ以上選択してください');
+      return false;
+    }
+
+
+    if (checked.length > 10) {
+      alert('ジャンルは最大10個まで選択できます');
+      return false;
+    }
+
+    return true;
+  }
+</script>
+  </body>
+</html>

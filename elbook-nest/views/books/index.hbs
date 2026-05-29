@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>書籍一覧</title>
+    <style>
+  body {
+    font-family: sans-serif;
+    margin: 24px;
+  }
+
+  h1 {
+    margin-bottom: 16px;
+  }
+
+  .actions-top,
+  .search-box {
+    margin-bottom: 16px;
+  }
+
+  .actions-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .actions-top a {
+    text-decoration: none;
+  }
+
+  .search-box > div {
+    margin-bottom: 10px;
+  }
+
+  .genre-box {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+
+  .genre-box label {
+    display: inline-block;
+    margin-right: 10px;
+    margin-bottom: 6px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 1100px;
+  }
+
+  th,
+  td {
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  th {
+    background-color: #f5f5f5;
+  }
+
+  .action-links {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .inline-form {
+    display: inline;
+    margin: 0;
+  }
+
+  .empty-message {
+    margin-top: 16px;
+    color: #666;
+  }
+
+  input[type="text"],
+  select,
+  button {
+    padding: 8px;
+    font-size: 14px;
+  }
+
+.book-cover {
+  width: 90px;
+  height: 110px;
+  object-fit: contain;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.user-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:nowrap;
+}
+
+.user-actions form{
+  margin:0;
+}
+
+.user-actions button,
+.user-actions a{
+  white-space:nowrap;
+}
+
+.borrow-info{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.status-guide{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  margin:12px 0;
+  padding:10px;
+  background:#f5f5f5;
+  border-radius:6px;
+}
+
+.status-guide span{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+
+  @media (max-width: 768px) {
+    body {
+      margin: 12px;
+    }
+
+    h1 {
+      font-size: 22px;
+    }
+
+    .actions-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .actions-top a,
+    .actions-top button,
+    .actions-top form {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .search-box input[type="text"],
+    .search-box select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .action-links {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .action-links a,
+    .action-links button,
+    .action-links form {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+  .detail-button {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #f9f9f9;
+  color: #333;
+  text-decoration: none;
+}
+
+.detail-button:hover {
+  background: #eee;
+}
+</style>
+  </head>
+  <body>
+
+    <h1>書籍一覧</h1>
+
+    <div class="actions-top">
+     {{#if (eq role "admin")}}
+  <a href="/books/new">新規登録</a>
+  <a href="/admin">ダッシュボードへ</a>
+
+  <form action="/auth/logout" method="POST">
+    <button>ログアウト</button>
+  </form>
+{{/if}}
+
+{{#if (eq role "user")}}
+  <a href="/mypage">マイページ</a>
+  <a href="/loans">紛失申請</a>
+  <a href="/reservations">予約一覧</a>
+
+<form action="/auth/logout" method="POST">
+    <button>ログアウト</button>
+  </form>
+{{/if}}
+    </div>
+
+    <form method="GET" action="{{#if (eq role "admin")}}/books{{else}}/books/user{{/if}}" class="search-box">
+      <div>
+        <input
+          type="text"
+          name="keyword"
+          placeholder="タイトル検索"
+          value="{{query.keyword}}"
+        />
+      </div>
+
+      <div class="genre-box" style="margin-top: 8px; margin-bottom: 8px;">
+  {{#each genres}}
+    <label>
+      <input type="checkbox" name="genres" value="{{this.genre_id}}" />
+      {{genreJa this.genre_name}}
+    </label>
+  {{/each}}
+</div>
+
+      <div style="margin-bottom: 8px;">
+        <label>
+          <input
+            type="checkbox"
+            name="availableOnly"
+            value="true"
+            {{#if (eq query.availableOnly "true")}}checked{{/if}}
+          />
+          在庫ありのみ
+        </label>
+
+        <label style="margin-left: 12px;">
+          <input
+            type="checkbox"
+            name="borrowedOnly"
+            value="true"
+            {{#if (eq query.borrowedOnly "true")}}checked{{/if}}
+          />
+          貸出中ありのみ
+        </label>
+      </div>
+
+      <div>
+        <select name="sort">
+          <option value="" {{#unless query.sort}}selected{{/unless}}>新着順</option>
+          <option value="title" {{#if (eq query.sort "title")}}selected{{/if}}>タイトル順</option>
+          <option value="created" {{#if (eq query.sort "created")}}selected{{/if}}>登録日順</option>
+          <option value="publish" {{#if (eq query.sort "publish")}}selected{{/if}}>書籍発行日順</option>
+        </select>
+      </div>
+
+      <div style="margin-top: 8px;">
+        <button type="submit">検索</button>
+        <a href="{{#if (eq role "admin")}}/books{{else}}/books/user{{/if}}" style="margin-left: 12px;">フィルタ解除</a>
+      </div>
+    </form>
+{{#if (eq role "user")}}
+
+<div class="status-guide">
+  <strong>状態:</strong>
+
+  <span>📘 自分が貸出中</span>
+
+  <span>🟢 貸出可能</span>
+
+  <span>🔴 貸出中（予約可能）</span>
+
+  <span>⚫ 利用不可</span>
+
+</div>
+
+{{/if}}
+    {{#if books.length}}
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+           {{#if (eq role "admin")}}
+    <th>ID</th>
+  {{/if}}
+
+  <th>表紙</th>
+  <th>タイトル</th>
+  <th>著者</th>
+
+  {{#if (eq role "admin")}}
+    <th>ISBN</th>
+  {{/if}}
+
+  <th>ジャンル</th>
+
+  {{#if (eq role "user")}}
+    <th>初版発行日</th>
+  {{/if}}
+
+  <th>総在庫数</th>
+  <th>貸出可能数</th>
+
+  {{#if (eq role "admin")}}
+    <th>貸出中冊数</th>
+    <th>貸出状況</th>
+    <th>最古貸出日</th>
+  {{/if}}
+
+  {{#if (eq role "user")}}
+    <th>状態</th>
+  {{/if}}
+
+  <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="{{#if (eq role "admin")}}admin-book-list{{else}}book-list{{/if}}">
+
+{{#each books}}
+<tr>
+
+{{#if (eq ../role "admin")}}
+<td>{{this.summary_id}}</td>
+{{/if}}
+
+<td>
+{{#if this.cover_image_path}}
+<img
+src="{{this.cover_image_path}}"
+alt="表紙"
+class="book-cover"
+/>
+{{else}}
+<img
+src="/public/images/no-photo.png"
+alt="No Photo"
+class="book-cover"
+/>
+{{/if}}
+</td>
+
+<td>{{this.title}}</td>
+
+<td>{{this.author}}</td>
+
+{{#if (eq ../role "admin")}}
+<td>{{this.isbn}}</td>
+{{/if}}
+
+<td>
+{{#each this.genres}}
+<span>{{genreJa this}}</span><br>
+{{/each}}
+</td>
+
+{{#if (eq ../role "user")}}
+<td>{{formatDate this.first_publish_date}}</td>
+{{/if}}
+
+<td>{{this.total_count}}</td>
+
+<td>{{this.available_count}}</td>
+
+{{#if (eq ../role "admin")}}
+
+<td>{{this.borrowed_count}}</td>
+
+<td>
+{{#if this.borrowed_count}}
+貸出中あり
+{{else}}
+貸出なし
+{{/if}}
+</td>
+
+<td>
+{{formatDate this.oldest_borrowed_loan_date}}
+</td>
+
+{{/if}}
+
+{{#if (eq ../role "user")}}
+
+<td>
+
+{{#if this.my_borrow_count}}
+📘
+
+{{else}}
+
+{{#if this.available_count}}
+🟢
+
+{{else}}
+
+{{#if this.borrowed_count}}
+🔴
+
+{{else}}
+⚫
+{{/if}}
+
+{{/if}}
+
+{{/if}}
+
+</td>
+
+{{/if}}
+
+<td>
+
+{{#if (eq ../role "admin")}}
+
+<div class="action-links">
+
+<a href="/books/{{this.summary_id}}">
+詳細
+</a>
+
+<a href="/books/{{this.summary_id}}/edit">
+編集
+</a>
+
+<form
+action="/books/{{this.summary_id}}/delete"
+method="POST"
+class="inline-form"
+>
+<button
+type="submit"
+onclick="return confirm('削除しますか？')"
+>
+削除
+</button>
+</form>
+
+</div>
+
+{{else}}
+
+<div class="user-actions">
+
+{{#if this.my_borrow_count}}
+<div class="borrow-info">
+
+<span>
+📘 自分が貸出中
+</span>
+{{#if this.my_due_date}}
+    <span>返却期限：{{formatDate this.my_due_date}}</span>
+  {{/if}}
+</div>
+  <form
+    action="/loans/{{this.summary_id}}/extend"
+    method="POST"
+  >
+    <input
+      type="date"
+      name="due_date"
+      value="{{addDays this.my_due_date 14}}"
+      min="{{formatInputDate this.my_due_date}}"
+      required
+    />
+
+    <button type="submit">
+      延長
+    </button>
+  </form>
+<a
+href="/books/user/{{this.summary_id}}"
+class="detail-button"
+>
+詳細
+</a>
+
+{{else if this.available_count}}
+
+<form
+  action="/loans/{{this.summary_id}}/borrow"
+  method="POST"
+>
+  <input
+    type="date"
+    name="due_date"
+    value="{{../defaultDueDate}}"
+    min="{{../today}}"
+    required
+  />
+
+  <button>
+    貸出
+  </button>
+</form>
+
+<a
+href="/books/user/{{this.summary_id}}"
+class="detail-button"
+>
+詳細
+</a>
+
+{{else if this.borrowed_count}}
+
+<form
+action="/reservations/{{this.summary_id}}"
+method="POST"
+>
+<button>
+予約
+</button>
+</form>
+
+<a
+href="/books/user/{{this.summary_id}}"
+class="detail-button"
+>
+詳細
+</a>
+
+{{else}}
+
+<span>貸出不可</span>
+
+<a
+href="/books/user/{{this.summary_id}}"
+class="detail-button"
+>
+詳細
+</a>
+
+{{/if}}
+
+</div>
+
+{{/if}}
+
+</td>
+
+</tr>
+{{/each}}
+
+</tbody>
+    </table>
+    </div>
+    {{else}}
+    <p class="empty-message">条件に一致する書籍はありません。</p>
+    {{/if}}
+
+    {{#if query.error}}
+<script>
+window.onload = function() {
+  alert('{{query.error}}');
+}
+</script>
+{{/if}}
+
+{{#if query.message}}
+<script>
+window.onload = function() {
+  alert('{{query.message}}');
+}
+</script>
+{{/if}}
+  </body>
+</html>

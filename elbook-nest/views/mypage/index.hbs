@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>マイページ</title>
+    <style>
+        body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+
+        .top-actions {
+        margin-bottom: 16px;
+      }
+
+        .inline-form {
+        display: inline;
+        margin: 0;
+      }
+
+    </style>
+  </head>
+
+  <body>
+    <h1>マイページ</h1>
+    <div class="top-actions">
+      <a href="/books/user">書籍一覧へ戻る</a>
+
+      <form action="/auth/logout" method="POST" class="inline-form" style="margin-left: 12px;">
+        <button type="submit">ログアウト</button>
+      </form>
+    </div>
+
+    <h2>ユーザー情報</h2>
+
+    <p><strong>名前:</strong> {{user.user_name}}</p>
+    <p><strong>メール:</strong> {{user.email}}</p>
+
+    <h2>現在貸出中の本</h2>
+
+    <table border="1">
+      <tr>
+        <th>タイトル</th>
+        <th>ISBN</th>
+        <th>管理番号</th>
+        <th>返却期限</th>
+        <th>返却</th>
+      </tr>
+
+      {{#each currentLoans}}
+      <tr>
+        <td>{{this.title}}</td>
+        <td>{{this.isbn}}</td>
+        <td>{{this.internal_management_no}}</td>
+        <td>{{formatDate this.due_date}}</td>
+        <td><form action="/loans/{{this.loan_id}}/return" method="POST" class="return-form">
+      <button type="submit" class="return-button">返却</button>
+    </form></td>
+      </tr>
+      {{/each}}
+    </table>
+
+    <h2>返却済み履歴</h2>
+
+<table border="1">
+  <tr>
+    <th>タイトル</th>
+    <th>ISBN</th>
+    <th>貸出日</th>
+    <th>返却期限</th>
+    <th>返却日</th>
+  </tr>
+
+  {{#each returnedLoans}}
+  <tr>
+    <td>{{this.title}}</td>
+    <td>{{this.isbn}}</td>
+    <td>{{formatDate this.loan_date}}</td>
+    <td>{{formatDate this.due_date}}</td>
+    <td>{{formatDate this.returned_date}}</td>
+  </tr>
+  {{/each}}
+</table>
+
+<h2>紛失関連履歴</h2>
+
+<table border="1">
+  <tr>
+    <th>タイトル</th>
+    <th>ISBN</th>
+    <th>貸出日</th>
+    <th>返却期限</th>
+    <th>状態</th>
+  </tr>
+
+  {{#each lostLoans}}
+  <tr>
+    <td>{{this.title}}</td>
+    <td>{{this.isbn}}</td>
+    <td>{{formatDate this.loan_date}}</td>
+    <td>{{formatDate this.due_date}}</td>
+    <td>{{statusJa this.loan_status}}</td>
+  </tr>
+  {{/each}}
+</table>
+  </body>
+</html>

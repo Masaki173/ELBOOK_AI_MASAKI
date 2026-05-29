@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>利用不可書籍一覧</title>
+  </head>
+  <body>
+    <h1>利用不可書籍一覧</h1>
+
+    <div style="margin-bottom: 16px;">
+      <a href="/admin">ダッシュボードへ戻る</a>
+      <a href="/books">書籍一覧へ戻る</a>
+    </div>
+
+    <table border="1">
+      <tr>
+        <th>書籍ID</th>
+        <th>コピーID</th>
+        <th>管理番号</th>
+        <th>タイトル</th>
+        <th>isbn</th>
+        <th>状態</th>
+        <th>理由</th>
+        <th>更新日時</th>
+      </tr>
+
+      {{#each books}}
+      <tr>
+        <td>{{this.summary_id}}</td>
+        <td>{{this.copy_id}}</td>
+        <td>{{this.internal_management_no}}</td>
+        <td>{{this.title}}</td>
+        <td>{{this.isbn}}</td>
+        <td>{{this.display_status}}</td>
+        <td>{{this.reason}}</td>
+        <td>{{formatDate this.updated_at}}</td>
+      </tr>
+      {{/each}}
+    </table>
+  </body>
+</html>

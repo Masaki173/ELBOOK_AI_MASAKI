@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>書籍詳細</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+margin:24px;
+}
+
+.actions-top{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+
+.actions-top a{
+text-decoration:none;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:16px;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px;
+text-align:left;
+}
+
+th{
+background:#f5f5f5;
+}
+
+.inline-form{
+display:inline;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>書籍詳細</h1>
+
+<p><strong>書籍名:</strong> {{book.title}}</p>
+<p><strong>ISBN:</strong> {{book.isbn}}</p>
+<p><strong>在庫数:</strong> {{totalCount}}</p>
+<p><strong>貸出可能数:</strong> {{availableCount}}</p>
+
+<div class="actions-top">
+
+{{#if (eq role "admin")}}
+<a href="/admin">ダッシュボード</a>
+<a href="/loans">紛失申請</a>
+<a href="/books">一覧へ戻る</a>
+{{/if}}
+
+{{#if (eq role "user")}}
+<a href="/mypage">マイページ</a>
+<a href="/books/user">一覧へ戻る</a>
+{{/if}}
+
+</div>
+
+<h2>在庫一覧</h2>
+
+<table>
+
+<tr>
+
+{{#if (eq role "admin")}}
+<th>コピーID</th>
+{{/if}}
+
+<th>管理番号</th>
+<th>状態</th>
+<th>貸出中ユーザー</th>
+
+<th>返却期限</th>
+
+{{#if (eq role "admin")}}
+<th>状態変更</th>
+<th>管理者返却</th>
+{{/if}}
+
+{{#if (eq role "user")}}
+<th>操作</th>
+{{/if}}
+</tr>
+
+{{#each copies}}
+
+<tr>
+
+{{#if (eq ../role "admin")}}
+<td>{{this.copy_id}}</td>
+{{/if}}
+
+<td>{{this.internal_management_no}}</td>
+
+<td>{{statusJa this.status}}</td>
+{{#if (eq ../role "user")}}
+ <td>{{#if this.user_name}}
+    {{this.user_name}}
+  {{else}}
+    -
+  {{/if}}</td>
+  {{/if}}
+{{#if (eq ../role "admin")}}
+<td>{{this.user_name}}</td>
+{{/if}}
+
+<td>{{formatDate this.due_date}}</td>
+
+{{#if (eq ../role "admin")}}
+
+<td>
+
+<form
+action="/books/copies/{{this.copy_id}}/status"
+method="POST"
+>
+
+<select name="status">
+
+<option value="available">
+在庫あり
+</option>
+
+<option value="unavailable">
+利用停止
+</option>
+
+<option value="maintenance">
+メンテナンス中
+</option>
+
+</select>
+
+<button>
+更新
+</button>
+
+</form>
+
+</td>
+
+<td>
+
+{{#if (eq this.status "borrowed")}}
+
+<form
+action="/books/copies/{{this.copy_id}}/return"
+method="POST"
+>
+
+<button>
+返却
+</button>
+
+</form>
+{{else}}
+ -
+{{/if}}
+
+</td>
+
+{{/if}}
+
+{{#if (eq ../role "user")}}
+<td>
+
+  {{#if (eq this.status "available")}}
+
+    <form action="/loans/{{../book.summary_id}}/borrow" method="POST">
+      <input
+        type="date"
+        name="due_date"
+        value="{{../defaultDueDate}}"
+        required
+      />
+      <button type="submit">貸出</button>
+    </form>
+
+  {{else if (eq this.status "borrowed")}}
+
+    {{#if (eq this.user_id ../userId)}}
+
+      <form action="/loans/{{this.loan_id}}/return" method="POST">
+        <button type="submit">返却</button>
+      </form>
+
+      <form action="/loans" method="GET" style="margin-top: 6px;">
+        <button type="submit">紛失申請へ</button>
+      </form>
+
+    {{else}}
+
+      <form action="/reservations/{{../book.summary_id}}" method="POST">
+        <button type="submit">予約</button>
+      </form>
+
+    {{/if}}
+ {{else}}
+          -
+{{/if}}
+
+</td>
+{{/if}}
+</tr>
+
+{{/each}}
+
+</table>
+
+<h2>予約一覧</h2>
+
+<table>
+
+<tr>
+<th>予約者</th>
+<th>状態</th>
+<th>予約日時</th>
+</tr>
+
+{{#each reservations}}
+
+<tr>
+
+<td>{{this.user_name}}</td>
+
+<td>
+{{statusJa this.reservation_status}}
+</td>
+
+<td>
+{{formatDate this.requested_at}}
+</td>
+
+</tr>
+
+{{/each}}
+
+</table>
+{{#if query.error}}
+<script>
+window.onload = function() {
+  alert('{{query.error}}');
+}
+</script>
+{{/if}}
+
+{{#if query.message}}
+<script>
+window.onload = function() {
+  alert('{{query.message}}');
+}
+</script>
+{{/if}}
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>初回ログイン設定</title>
+  </head>
+  <body>
+    <h1>初回ログイン設定</h1>
+
+    <form action="/auth/initial-login" method="POST">
+      <input type="hidden" name="token" value="{{token}}" />
+
+      <div>
+        <label>新しいパスワード</label>
+        <input type="password" name="password" required />
+      </div>
+
+      <div style="margin-top: 12px;">
+        <button type="submit">有効化してログイン可能にする</button>
+      </div>
+    </form>
+  </body>
+</html>

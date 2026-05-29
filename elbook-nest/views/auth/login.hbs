@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>ログイン</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 40px;
+      }
+
+      form div {
+        margin-bottom: 12px;
+      }
+
+      label {
+        display: inline-block;
+        width: 140px;
+      }
+
+      input {
+        padding: 6px;
+        width: 240px;
+      }
+
+      .error {
+        color: red;
+        margin-bottom: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ログイン</h1>
+
+    {{#if error}}
+      <p class="error">{{error}}</p>
+    {{/if}}
+
+    <form action="/auth/login" method="POST">
+      <div>
+        <label for="email">メールアドレス</label>
+        <input type="email" id="email" name="email"  autocomplete="username" required />
+      </div>
+
+      <div>
+        <label for="password">パスワード</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required />
+      </div>
+
+      <button type="submit">ログイン</button>
+    </form>
+    <a href="/auth/forgot-password">パスワードを忘れた場合</a>
+  </body>
+</html>

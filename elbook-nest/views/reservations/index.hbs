@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>予約一覧</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      th, td {
+        border: 1px solid #ccc;
+        padding: 8px 12px;
+        text-align: left;
+      }
+
+      th {
+        background-color: #f5f5f5;
+      }
+
+      .top-actions {
+        margin-bottom: 16px;
+      }
+
+      .inline-form {
+        display: inline;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>予約一覧</h1>
+
+    <div class="top-actions">
+      <a href="/books/user">書籍一覧へ戻る</a>
+
+      <form action="/auth/logout" method="POST" class="inline-form" style="margin-left: 12px;">
+        <button type="submit">ログアウト</button>
+      </form>
+    </div>
+
+    <table>
+      <tr>
+        <th>予約ID</th>
+        <th>タイトル</th>
+        <th>著者</th>
+        <th>状態</th>
+        <th>申請日時</th>
+        <th>操作</th>
+      </tr>
+
+      {{#each reservations}}
+      <tr>
+        <td>{{this.reservation_id}}</td>
+        <td>{{this.title}}</td>
+        <td>{{this.author}}</td>
+        <td>{{statusJa this.reservation_status}}</td>
+        <td>{{formatDate this.requested_at}}</td>
+        <td>
+          {{#if (eq this.reservation_status "waiting")}}
+            <form action="/reservations/{{this.reservation_id}}/cancel" method="POST">
+              <button type="submit">取消</button>
+            </form>
+          {{else}}
+            -
+          {{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </table>
+  </body>
+</html>

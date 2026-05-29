@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>紛失申請</title>
+    <style>
+  body {
+    font-family: sans-serif;
+    margin: 24px;
+  }
+
+  .top-actions {
+    margin-bottom: 16px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .top-actions a,
+  .top-actions form {
+    display: inline-block;
+    margin: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 900px;
+  }
+
+  th,
+  td {
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    background-color: #f5f5f5;
+  }
+
+  img {
+    width: 60px;
+    height: 80px;
+    object-fit: cover;
+  }
+
+  .return-form,
+  .loss-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+  }
+
+  .loss-form input {
+    padding: 6px;
+    width: 180px;
+  }
+
+  button {
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+
+  .action-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.return-form,
+.loss-form {
+  margin: 0;
+}
+
+.loss-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.loss-form input {
+  padding: 6px;
+  width: 180px;
+}
+
+  @media (max-width: 768px) {
+    body {
+      margin: 12px;
+    }
+
+    .top-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .return-form,
+    .loss-form {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .loss-form input,
+    .loss-form button,
+    .return-form button {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+  .book-cover {
+  width: 90px;
+  height: 110px;
+  object-fit: contain;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 4px;
+}
+</style>
+  </head>
+  <body>
+    <h1>紛失申請</h1>
+
+    <div class="top-actions">
+      <a href="/books/user">書籍一覧へ戻る</a>
+      <a href="/loss-requests">紛失申請一覧</a>
+
+      <form action="/auth/logout" method="POST">
+        <button type="submit">ログアウト</button>
+      </form>
+    </div>
+
+    <table>
+      <tr>
+        <th>表紙</th>
+        <th>タイトル</th>
+        <th>著者</th>
+        <th>貸出日</th>
+        <th>返却期限</th>
+        <th>状態</th>
+        <th>操作</th>
+      </tr>
+
+      {{#each loans}}
+      <tr>
+        <td>
+         {{#if this.cover_image_path}}
+          <img
+           src="{{this.cover_image_path}}"
+          alt="表紙"
+          class="book-cover"
+         />
+        {{else}}
+          <img
+          src="/public/images/no-photo.png"
+          alt="No Photo"
+          class="book-cover"
+          />
+        {{/if}}
+        </td>
+        <td>{{this.title}}</td>
+        <td>{{this.author}}</td>
+        <td>{{formatDate this.loan_date}}</td>
+        <td>{{formatDate this.due_date}}</td>
+        <td>{{statusJa this.loan_status}}</td>
+        <td>
+  <div class="action-box">
+
+    <form action="/loss-requests/{{this.loan_id}}" method="POST" class="loss-form">
+      <input
+        type="text"
+        name="reason"
+        placeholder="紛失理由を入力"
+        required
+      />
+      <button
+        type="submit"
+        class="loss-button"
+        onclick="return confirm('紛失申請しますか？')"
+      >
+        紛失申請
+      </button>
+    </form>
+  </div>
+</td>
+      </tr>
+      {{/each}}
+    </table>
+  </body>
+</html>

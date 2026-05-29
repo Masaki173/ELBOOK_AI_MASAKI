@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>管理者ダッシュボード</title>
+    <style>
+  body {
+    font-family: sans-serif;
+    margin: 24px;
+  }
+
+  h1, h2 {
+    margin-bottom: 12px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    border: 1px solid #ccc;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f9f9f9;
+  }
+
+  .kpi-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: #555;
+  }
+
+  .kpi-card p {
+    margin: 0;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .menu-links {
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin-bottom: 24px;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 700px;
+  }
+
+  th, td {
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f3f3f3;
+  }
+
+  @media (max-width: 1024px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    body {
+      margin: 12px;
+    }
+
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .menu-links {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
+  </head>
+  <body>
+    <h1>管理者ダッシュボード</h1>
+
+    <div class="menu-links">
+      <a href="/books">書籍管理</a>
+      <a href="/users">ユーザー管理</a>
+      <a href="/books/new">書籍登録</a>
+      <a href="/users/new">ユーザー登録</a>
+      <a href="/loans/admin">貸出履歴</a>
+      <a href="/reservations/admin">予約一覧</a>
+      <a href="/loss-requests/admin">紛失申請一覧</a>
+      <a href="/books/unavailable">利用不可書籍一覧</a>
+<form action="/auth/logout" method="POST">
+      <button type="submit">ログアウト</button>
+    </form>
+    </div>
+    <div class="kpi-grid">
+  <div class="kpi-card">
+    <h3>総書籍数</h3>
+    <p>{{kpi.totalBooks}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>総在庫数</h3>
+    <p>{{kpi.totalCopies}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>貸出中冊数</h3>
+    <p>{{kpi.borrowedCopies}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>貸出可能冊数</h3>
+    <p>{{kpi.availableCopies}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>利用者数</h3>
+    <p>{{kpi.totalUsers}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>延滞件数</h3>
+    <p>{{kpi.overdueCount}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>紛失申請中冊数</h3>
+    <p>{{kpi.pendingLossCount}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>紛失確定冊数</h3>
+    <p>{{kpi.confirmedLossCount}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>予約件数</h3>
+    <p>{{kpi.waitingReservationCount}}</p>
+  </div>
+
+  <div class="kpi-card">
+    <h3>直近30日の貸出数</h3>
+    <p>{{kpi.recent30DaysLoanCount}}</p>
+  </div>
+</div>
+
+    <h2>延滞ユーザ一覧</h2>
+    <div class="table-wrap">
+    <table>
+      <tr>
+        <th>ユーザーID</th>
+        <th>ユーザー名</th>
+        <th>メールアドレス</th>
+        <th>書籍名</th>
+        <th>返却期限</th>
+      </tr>
+      {{#each overdueUsers}}
+      <tr>
+        <td>{{this.user_id}}</td>
+        <td>{{this.user_name}}</td>
+        <td>{{this.email}}</td>
+        <td>{{this.title}}</td>
+        <td>{{formatDate this.due_date}}</td>
+      </tr>
+      {{/each}}
+    </table>
+    </div>
+    <h2>期限間近一覧</h2>
+    <div class="table-wrap">
+    <table>
+      <tr>
+        <th>貸出ID</th>
+        <th>ユーザー名</th>
+        <th>書籍名</th>
+        <th>返却期限</th>
+      </tr>
+      {{#each dueSoonLoans}}
+      <tr>
+        <td>{{this.loan_id}}</td>
+        <td>{{this.user_name}}</td>
+        <td>{{this.title}}</td>
+        <td>{{formatDate this.due_date}}</td>
+      </tr>
+      {{/each}}
+    </table>
+    </div>
+    <h2>人気書籍ランキング</h2>
+    <div class="table-wrap">
+    <table>
+      <tr>
+        <th>順位</th>
+        <th>タイトル</th>
+        <th>貸出回数</th>
+      </tr>
+      {{#each popularBooks}}
+      <tr>
+        <td>{{add @index 1}}</td>
+        <td>{{this.title}}</td>
+        <td>{{this.loan_count}}</td>
+      </tr>
+      {{/each}}
+    </table>
+    </div>
+    <form action="/admin/send-overdue-mails" method="POST" style="margin-bottom:16px;">
+  <button type="submit">延滞通知メールを今すぐ送信</button>
+</form>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+
+uploads/
+mysql_data/
+
+nginx/certs/
+
+elbook-nest/node_modules/
+elbook-nest/dist/
+elbook-nest/.env

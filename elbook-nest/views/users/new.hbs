@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>ユーザー登録</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+
+      form div {
+        margin-bottom: 12px;
+      }
+
+      label {
+        display: inline-block;
+        width: 180px;
+      }
+
+      input, select {
+        padding: 6px;
+        width: 260px;
+      }
+
+      .actions {
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ユーザー登録</h1>
+
+    <form action="/users" method="POST">
+      <div>
+        <label for="user_name">ユーザー名</label>
+        <input type="text" id="user_name" name="user_name" required />
+      </div>
+
+      <div>
+        <label for="email">メールアドレス</label>
+        <input type="email" id="email" name="email" required />
+      </div>
+      
+      <div>
+        <label for="join_date">入社年月日</label>
+        <input type="date" id="join_date" name="join_date" />
+      </div>
+
+      <div>
+        <label for="birth_date">生年月日</label>
+        <input type="date" id="birth_date" name="birth_date" />
+      </div>
+
+      <div>
+        <label for="external_experience_years">外部経験年数</label>
+        <input
+          type="number"
+          id="external_experience_years"
+          name="external_experience_years"
+          min="0"
+        />
+      </div>
+
+      <div>
+        <label for="role">権限</label>
+        <select id="role" name="role" required>
+          <option value="admin">admin</option>
+          <option value="user">user</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button type="submit">登録</button>
+        <a href="/users">一覧へ戻る</a>
+        <a href="/admin">ダッシュボードへ</a>
+      </div>
+    </form>
+  </body>
+</html>

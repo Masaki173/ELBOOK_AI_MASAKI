@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>書籍詳細</title>
+  </head>
+  <body>
+    <h1>書籍詳細</h1>
+
+    <p><strong>書籍名:</strong> {{book.title}}</p>
+    <p><strong>ISBN:</strong> {{book.isbn}}</p>
+
+    <h2>在庫一覧</h2>
+
+    <table border="1">
+      <tr>
+        <th>管理番号</th>
+        <th>状態</th>
+        <th>返却期限</th>
+        <th>操作</th>
+      </tr>
+
+      {{#each copies}}
+      <tr>
+        <td>{{this.internal_management_no}}</td>
+        <td>{{statusJa this.status}}</td>
+        <td>{{formatDate this.due_date}}</td>
+        <td>
+          {{#if (eq this.status "available")}}
+            <form action="/loans/{{../book.summary_id}}/borrow" method="POST">
+              <input
+                type="date"
+                name="due_date"
+                value="{{../defaultDueDate}}"
+                required
+              />
+              <button type="submit">貸出</button>
+            </form>
+          {{else if (eq this.status "borrowed")}}
+            {{#if (eq this.user_id ../userId)}}
+              <form action="/loans/{{this.loan_id}}/return" method="POST">
+                <button type="submit">返却</button>
+              </form>
+            {{else}}
+              貸出中
+            {{/if}}
+          {{else}}
+            -
+          {{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </table>
+
+    <h2>予約一覧</h2>
+
+    <table border="1">
+      <tr>
+        <th>予約者</th>
+        <th>状態</th>
+        <th>予約日時</th>
+      </tr>
+
+      {{#each reservations}}
+      <tr>
+        <td>{{this.user_name}}</td>
+        <td>{{statusJa this.reservation_status}}</td>
+        <td>{{formatDate this.requested_at}}</td>
+      </tr>
+      {{/each}}
+    </table>
+
+    <p><a href="/books/user">書籍一覧に戻る</a></p>
+  </body>
+</html>

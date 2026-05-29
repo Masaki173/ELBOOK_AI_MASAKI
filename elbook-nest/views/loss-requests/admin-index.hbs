@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>紛失申請管理</title>
+  </head>
+  <body>
+    <h1>紛失申請管理</h1>
+
+    <div style="margin-bottom: 16px;">
+      <a href="/admin">ダッシュボードへ戻る</a>
+    </div>
+
+    <table border="1">
+      <tr>
+        <th>利用者名</th>
+        <th>書籍名</th>
+        <th>ISBN</th>
+        <th>理由</th>
+        <th>状態</th>
+        <th>申請日時</th>
+        <th>承認</th>
+        <th>紛失取消</th>
+      </tr>
+
+      {{#each requests}}
+      <tr>
+        <td>{{this.user_name}}</td>
+        <td>{{this.title}}</td>
+        <td>{{this.isbn}}</td>
+        <td>{{this.reason}}</td>
+        <td>{{statusJa this.request_status}}</td>
+        <td>{{formatDate this.requested_at}}</td>
+        <td>
+          <form action="/loss-requests/{{this.loss_request_id}}/approve" method="POST">
+            <button type="submit" onclick="return confirm('紛失を承認して在庫を物理削除しますか？')">承認</button>
+          </form>
+        </td>
+        <td>
+  <form
+    action="/loss-requests/{{this.loss_request_id}}/cancel"
+    method="POST"
+  >
+    <button
+      type="submit"
+      onclick="return confirm('紛失申請を取り消して在庫に戻しますか？')"
+    >
+      紛失取消
+    </button>
+  </form>
+</td>
+      </tr>
+      {{/each}}
+    </table>
+  </body>
+</html>

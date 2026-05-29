@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>書籍一覧（利用者）</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 24px;
+      }
+
+      .top-actions,
+      .search-box {
+        margin-bottom: 16px;
+      }
+
+      .top-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .top-actions a,
+      .top-actions form {
+        display: inline-block;
+        margin: 0;
+      }
+
+      .search-box > div {
+        margin-bottom: 10px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 980px;
+      }
+
+      th, td {
+        border: 1px solid #ccc;
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
+
+      th {
+        background-color: #f5f5f5;
+      }
+
+      .inline-form {
+        display: inline;
+        margin: 0;
+      }
+
+      .borrow-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .action-box {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      input[type="text"],
+      input[type="date"],
+      select,
+      button {
+        padding: 8px;
+        font-size: 14px;
+      }
+
+      .genre-box {
+        margin-top: 8px;
+        margin-bottom: 8px;
+      }
+
+      .genre-box label {
+        display: inline-block;
+        margin-right: 10px;
+        margin-bottom: 6px;
+      }
+
+      img {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+      }
+
+      .status-legend {
+        margin-bottom: 10px;
+        line-height: 1.8;
+      }
+
+      .book-cover {
+         width: 90px;
+         height: 110px;
+         object-fit: contain;
+         border: 1px solid #ccc;
+         background: #fff;
+         border-radius: 4px;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          margin: 12px;
+        }
+
+        h1 {
+          font-size: 22px;
+        }
+
+        .top-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .top-actions a,
+        .top-actions form,
+        .top-actions button {
+          width: 100%;
+        }
+
+        .search-box input[type="text"],
+        .search-box select {
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        .borrow-form {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .borrow-form input[type="date"],
+        .borrow-form button,
+        .action-box button {
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        .status-legend {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+{{#if query.error}}
+<script>
+  alert('{{query.error}}');
+</script>
+{{/if}}
+
+{{#if query.message}}
+<script>
+  alert('{{query.message}}');
+</script>
+{{/if}}
+    <h1>書籍一覧</h1>
+
+    <div class="top-actions">
+      <a href="/mypage">マイページ</a>
+       <a href="/loans">紛失申請</a>
+      <a href="/reservations">予約一覧を見る</a>
+      <form action="/auth/logout" method="POST" class="inline-form">
+        <button type="submit">ログアウト</button>
+      </form>
+    </div>
+
+    <form method="GET" action="/books/user" class="search-box">
+      <div>
+        <input
+          type="text"
+          name="keyword"
+          placeholder="タイトル検索"
+          value="{{query.keyword}}"
+        />
+      </div>
+     <div class="genre-box" style="margin-top: 8px; margin-bottom: 8px;">
+  {{#each genres}}
+    <label>
+      <input type="checkbox" name="genres" value="{{this.genre_id}}" />
+      {{genreJa this.genre_name}}
+    </label>
+  {{/each}}
+</div>
+      <div>
+        <label>
+          <input
+            type="checkbox"
+            name="availableOnly"
+            value="true"
+            {{#if (eq query.availableOnly "true")}}checked{{/if}}
+          />
+          貸出可能なもののみ
+        </label>
+      </div>
+
+      <div>
+        <select name="sort">
+          <option value="" {{#unless query.sort}}selected{{/unless}}>新着順</option>
+          <option value="title" {{#if (eq query.sort "title")}}selected{{/if}}>タイトル順</option>
+          <option value="created" {{#if (eq query.sort "created")}}selected{{/if}}>登録日順</option>
+          <option value="publish" {{#if (eq query.sort "publish")}}selected{{/if}}>書籍発行日順</option>
+        </select>
+      </div>
+
+      <div style="margin-top: 8px;">
+        <button type="submit">検索</button>
+        <a href="/books/user" style="margin-left: 12px;">フィルタ解除</a>
+      </div>
+    </form>
+<div class="status-legend">
+      <strong>状態:</strong>
+      📘 自分が貸出中　
+      🟢 貸出可能　
+      🔴 貸出中　
+      ⚫ 貸出不可
+    </div>
+<div class="table-wrap">
+    <table>
+      <tr>
+        <th>表紙画像</th>
+        <th>タイトル</th>
+        <th>著者</th>
+        <th>ジャンル</th>
+        <th>初版発行日</th>
+        <th>在庫数</th>
+        <th>貸出可能数</th>
+        <th>状態</th>
+        <th>返却期限・操作</th>
+      </tr>
+
+<tbody id="book-list">
+      {{#each books}}
+      <tr>
+        <td>
+           {{#if this.cover_image_path}}
+          <img
+           src="{{this.cover_image_path}}"
+          alt="表紙"
+          class="book-cover"
+         />
+        {{else}}
+          <img
+          src="/public/images/no-photo.png"
+          alt="No Photo"
+          class="book-cover"
+          />
+        {{/if}}
+        </td>
+        <td>{{this.title}}</td>
+        <td>{{this.author}}</td>
+        <td>
+          {{#each this.genres}}
+            <span>{{genreJa this}}</span><br />
+          {{/each}}
+        </td>
+        <td>{{formatDate this.first_publish_date}}</td>
+        <td>{{this.total_count}}</td>
+        <td>{{this.available_count}}</td>
+        <td>
+  {{#if this.my_borrow_count}}
+    <span title="自分が貸出中">📘</span>
+  {{else}}
+    {{#if this.available_count}}
+      <span title="貸出可能">🟢</span>
+    {{else}}
+      {{#if this.borrowed_count}}
+        <span title="貸出中">🔴</span>
+      {{else}}
+        <span title="貸出不可">⚫</span>
+      {{/if}}
+    {{/if}}
+  {{/if}}
+</td>
+        <td>
+  {{#if this.my_borrow_count}}
+    <div style="display:flex; flex-direction:column; gap:4px;">
+      <span style="color: blue; font-weight: bold;">📘 自分が貸出中</span>
+
+      {{#if this.my_due_date}}
+        <span style="font-size: 13px;">
+          返却期限：{{formatDate this.my_due_date}}
+        </span>
+      {{/if}}
+
+      <form action="/loans/{{this.summary_id}}/extend" method="POST" class="borrow-form">
+  <input
+  type="date"
+  name="due_date"
+  value="{{addDays this.my_due_date 14}}"
+  min="{{formatInputDate this.my_due_date}}"
+  required
+/>
+  <button type="submit">延長</button>
+</form>
+    </div>
+
+  {{else if this.available_count}}
+    <form action="/loans/{{this.summary_id}}/borrow" method="POST" class="borrow-form">
+      <input
+        type="date"
+        name="due_date"
+        value="{{../defaultDueDate}}"
+        min="{{../today}}"
+        required
+      />
+      <button type="submit">貸出</button>
+    </form>
+
+  {{else if this.borrowed_count}}
+    <form action="/reservations/{{this.summary_id}}" method="POST">
+      <button type="submit">予約</button>
+    </form>
+
+  {{else}}
+    <span style="color: gray;">貸出不可</span>
+  {{/if}}
+
+  <a href="/books/user/{{this.summary_id}}" class="detail-button">詳細</a>
+</td>
+      </tr>
+      {{/each}}
+      <script>
+  let offset = {{books.length}};
+  const limit = 20;
+  let isLoading = false;
+  let hasMore = true;
+
+  const loadingEl = document.getElementById('loading');
+  const loadEndEl = document.getElementById('load-end');
+  const bookListEl = document.getElementById('book-list');
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function renderGenres(genres) {
+    if (!genres || genres.length === 0) return '';
+    return genres.map(g => `<span>${escapeHtml(g)}</span><br />`).join('');
+  }
+
+  function renderStatus(book) {
+    if (book.my_borrow_count) {
+      return '<span title="自分が貸出中">📘</span>';
+    }
+    if (book.available_count) {
+      return '<span title="貸出可能">🟢</span>';
+    }
+    if (book.borrowed_count) {
+      return '<span title="貸出中">🔴</span>';
+    }
+    return '<span title="貸出不可">⚫</span>';
+  }
+
+  function renderBorrowForm(book) {
+    if (!book.available_count) return '-';
+    return `
+      <form action="/loans/${book.summary_id}/borrow" method="POST" class="borrow-form">
+        <input
+          type="date"
+          name="due_date"
+          value="{{defaultDueDate}}"
+          min="{{today}}"
+          required
+        />
+      </form>
+    `;
+  }
+
+  function renderAction(book) {
+    if (book.my_borrow_count) {
+      return `
+        <div class="action-box">
+          <span style="color: blue; font-weight: bold;">📘 自分が貸出中</span>
+          ${book.my_due_date ? `<span>返却期限: ${escapeHtml(book.my_due_date)}</span>` : ''}
+          <form action="/loans/${book.summary_id}/extend" method="POST">
+            <button type="submit">延長（+14日）</button>
+          </form>
+        </div>
+      `;
+    }
+
+    if (book.available_count) {
+      return `
+        <div class="action-box">
+          <form action="/loans/${book.summary_id}/borrow" method="POST">
+            <input type="hidden" name="due_date" value="{{defaultDueDate}}" />
+            <button type="submit">貸出</button>
+          </form>
+        </div>
+      `;
+    }
+
+    if (book.borrowed_count) {
+      return `
+        <div class="action-box">
+          <form action="/reservations/${book.summary_id}" method="POST">
+            <button type="submit">予約</button>
+          </form>
+        </div>
+      `;
+    }
+
+    return `<div class="action-box"><span style="color: gray;">貸出不可</span></div>`;
+  }
+
+  function renderCover(book) {
+    if (book.cover_image_path) {
+      return `<img src="${escapeHtml(book.cover_image_path)}" alt="表紙" />`;
+    }
+    return '画像なし';
+  }
+
+  function appendBooks(books) {
+    const rows = books.map(book => `
+      <tr>
+        <td>${renderCover(book)}</td>
+        <td>${escapeHtml(book.title)}</td>
+        <td>${escapeHtml(book.author)}</td>
+        <td>${renderGenres(book.genres)}</td>
+        <td>${escapeHtml(book.first_publish_date ?? '')}</td>
+        <td>${book.total_count}</td>
+        <td>${book.available_count}</td>
+        <td>${renderStatus(book)}</td>
+        <td>${renderBorrowForm(book)}</td>
+        <td>${renderAction(book)}</td>
+      </tr>
+    `).join('');
+
+    bookListEl.insertAdjacentHTML('beforeend', rows);
+  }
+
+  async function loadMoreBooks() {
+    if (isLoading || !hasMore) return;
+
+    isLoading = true;
+    loadingEl.style.display = 'block';
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      params.set('offset', offset);
+      params.set('limit', limit);
+
+      const res = await fetch(`/books/user/load?${params.toString()}`);
+      const data = await res.json();
+
+      if (!data.books || data.books.length === 0) {
+        hasMore = false;
+        loadEndEl.style.display = 'block';
+        return;
+      }
+
+      appendBooks(data.books);
+      offset += data.books.length;
+
+      if (data.books.length < limit) {
+        hasMore = false;
+        loadEndEl.style.display = 'block';
+      }
+    } catch (error) {
+      console.error('追加読込失敗', error);
+    } finally {
+      isLoading = false;
+      loadingEl.style.display = 'none';
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    const scrollBottom = window.innerHeight + window.scrollY;
+    const threshold = document.body.offsetHeight - 200;
+
+    if (scrollBottom >= threshold) {
+      loadMoreBooks();
+    }
+  });
+</script>
+<script>
+  let adminOffset = {{books.length}};
+  const adminLimit = 20;
+  let adminIsLoading = false;
+  let adminHasMore = true;
+
+  const adminLoadingEl = document.getElementById('admin-loading');
+  const adminLoadEndEl = document.getElementById('admin-load-end');
+  const adminBookListEl = document.getElementById('admin-book-list');
+
+  function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function renderAdminGenres(genres) {
+    if (!genres || genres.length === 0) return '';
+    return genres.map(g => `<span>${escapeHtml(g)}</span><br />`).join('');
+  }
+
+  function renderAdminCover(book) {
+    if (book.cover_image_path) {
+      return `<img src="${escapeHtml(book.cover_image_path)}" alt="表紙" />`;
+    }
+    return '画像なし';
+  }
+
+  function appendAdminBooks(books) {
+    const rows = books.map(book => `
+      <tr>
+        <td>${book.summary_id}</td>
+        <td>${renderAdminCover(book)}</td>
+        <td>${escapeHtml(book.title)}</td>
+        <td>${escapeHtml(book.author)}</td>
+        <td>${escapeHtml(book.isbn ?? '')}</td>
+        <td>${renderAdminGenres(book.genres)}</td>
+        <td>${book.total_count}</td>
+        <td>${book.available_count}</td>
+        <td>${book.borrowed_count}</td>
+        <td>${book.borrowed_count ? '貸出中あり' : '貸出なし'}</td>
+        <td>${escapeHtml(book.oldest_borrowed_loan_date ?? '-')}</td>
+        <td>
+          <div class="action-links">
+            <a href="/books/${book.summary_id}">詳細</a>
+            <a href="/books/${book.summary_id}/edit">編集</a>
+            <form action="/books/${book.summary_id}/delete" method="POST" class="inline-form">
+              <button type="submit" onclick="return confirm('この書籍を削除してもよろしいですか？')">
+                削除
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    adminBookListEl.insertAdjacentHTML('beforeend', rows);
+  }
+
+  async function loadMoreAdminBooks() {
+    if (adminIsLoading || !adminHasMore) return;
+
+    adminIsLoading = true;
+    adminLoadingEl.style.display = 'block';
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      params.set('offset', adminOffset);
+      params.set('limit', adminLimit);
+
+      const res = await fetch(`/books/admin/load?${params.toString()}`);
+      const data = await res.json();
+
+      if (!data.books || data.books.length === 0) {
+        adminHasMore = false;
+        adminLoadEndEl.style.display = 'block';
+        return;
+      }
+
+      appendAdminBooks(data.books);
+      adminOffset += data.books.length;
+
+      if (data.books.length < adminLimit) {
+        adminHasMore = false;
+        adminLoadEndEl.style.display = 'block';
+      }
+    } catch (error) {
+      console.error('追加読込失敗', error);
+    } finally {
+      adminIsLoading = false;
+      adminLoadingEl.style.display = 'none';
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    const scrollBottom = window.innerHeight + window.scrollY;
+    const threshold = document.body.offsetHeight - 200;
+
+    if (scrollBottom >= threshold) {
+      loadMoreAdminBooks();
+    }
+  });
+</script>
+</tbody>
+    </table>
+    <div id="loading" style="display:none; margin-top: 12px;">
+  読み込み中...
+</div>
+
+<div id="load-end" style="display:none; margin-top: 12px; color: #666;">
+  これ以上ありません
+</div>
+    </div>
+  </body>
+</html>
